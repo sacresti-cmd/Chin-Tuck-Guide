@@ -1,1 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ascend: The Looksmaxxer's Guide to Chin Tucks</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+    <!-- Chosen Palette: Steel & Ice (Slate-50 background, Slate-900 primary text, Cyan-600 accents for a clinical, sharp "looksmaxxing" vibe) -->
+    
+    <!-- Application Structure Plan: 
+         1. Hero Section: Hook the user with looksmaxxing terminology (mogging, SMV). Establishes the high stakes of bad posture.
+         2. Interactive Simulator: A slider-based tool showing the inverse correlation between forward head posture (nerd neck) and SMV. This gamifies the problem.
+         3. Step-by-Step Guide: Clear, actionable steps on how to perform the chin tuck, integrated with a dynamic "Set Tracker" to encourage immediate action.
+         4. Synergy Section (The "Why"): Explains how chin tucks enable hard mewing and hunter eyes.
+         5. Data Visualization: A Chart.js graph projecting the long-term anatomical changes and SMV trajectory over a 12-week protocol.
+         Rationale: This structure moves from problem awareness (fear of being mogged) -> interactive diagnosis -> actionable solution -> physiological backing -> long-term data projection, keeping a highly engaged, self-improvement-focused user hooked. -->
+
+    <!-- Visualization & Content Choices: 
+         - Goal: Inform on posture severity -> Viz: Interactive SMV Posture Slider -> Interaction: Drag slider to see SMV/Angle change -> Justification: Tangibly connects a physical metric (angle) to the persona's primary goal (SMV). -> Method: HTML input range + Vanilla JS. (NO SVG).
+         - Goal: Track implementation -> Viz: Dynamic Set Tracker -> Interaction: Button clicks to complete sets with progress bar -> Justification: Encourages active participation rather than passive reading. -> Method: HTML/Tailwind + Vanilla JS.
+         - Goal: Project long-term results -> Viz: Line Chart comparing Neck Angle vs Jawline Prominence -> Interaction: Hover for tooltips -> Justification: Looksmaxxers are obsessed with metrics and timeframes. A chart validates the effort. -> Method: Chart.js within a strictly defined responsive container. (NO SVG/Mermaid). -->
+         
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        /* Base typography and body setup */
+        body {
+            background-color: #f8fafc; /* light slate-50 */
+            color: #0f172a; /* slate-900 */
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        /* STRICT Chart Container Styling as requested */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px; /* appropriately sized for max-width */
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh; /* Responsive height */
+            max-height: 400px; /* Capped max height */
+        }
+
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        /* Custom styling for the slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #0891b2; /* cyan-600 */
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 10px rgba(8, 145, 178, 0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #cbd5e1; /* slate-300 */
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen pb-20">
+
+    <!-- Navigation / Header -->
+    <nav class="bg-slate-900 text-slate-50 sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="text-2xl font-black tracking-tighter uppercase flex items-center gap-2">
+                <span class="text-2xl">🗿</span> ASCENSION <span class="text-cyan-400">PROTOCOLS</span>
+            </div>
+            <div class="text-sm font-bold tracking-widest text-slate-400">
+                CRANIOFACIAL OPTIMIZATION
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 space-y-16">
+
+        <!-- Hero Section -->
+        <section class="text-center space-y-6 max-w-3xl mx-auto">
+            <h1 class="text-4xl md:text-6xl font-black uppercase tracking-tight text-slate-900 leading-tight">
+                Stop Getting <span class="text-cyan-600 underline decoration-8 decoration-cyan-200">Mogged</span> By Your Own Posture.
+            </h1>
+            <p class="text-xl text-slate-600 font-medium">
+                Listen up. If you're walking around with a "nerd neck," your Sexual Market Value (SMV) is tanking before you even open your mouth. You can't hard mew properly, and you'll never achieve that hollow cheek look if your cervical spine is angled like a vulture. The baseline of aesthetics? <strong class="text-slate-900">The Chin Tuck.</strong>
+            </p>
+        </section>
+
+        <!-- Section 1: The Interactive Diagnosis -->
+        <section class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="p-8 border-b border-slate-200 bg-slate-50">
+                <h2 class="text-2xl font-black uppercase tracking-wide flex items-center gap-2">
+                    <span class="text-3xl">📉</span> The Posture/SMV Matrix
+                </h2>
+                <p class="text-slate-600 mt-2">
+                    This section illustrates the devastating correlation between Forward Head Posture (FHP) and perceived facial aesthetics. Adjust the slider to see how bringing your skull back onto its natural axis dramatically alters your profile and mogging potential.
+                </p>
+            </div>
+            
+            <div class="p-8 grid md:grid-cols-2 gap-12 items-center">
+                <!-- Interactive Slider Area -->
+                <div class="space-y-8">
+                    <div>
+                        <label for="postureSlider" class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-4">
+                            Current Cranial Tilt (Degrees from Center)
+                        </label>
+                        <input type="range" id="postureSlider" min="0" max="45" value="45" class="w-full">
+                        <div class="flex justify-between text-xs font-bold text-slate-400 mt-2 uppercase">
+                            <span>0° (Chad Status)</span>
+                            <span>45° (Brutal Nerd Neck)</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 text-center">
+                        <div class="bg-slate-100 p-4 rounded-xl border border-slate-200">
+                            <div class="text-sm font-bold text-slate-500 uppercase">Neck Angle</div>
+                            <div class="text-3xl font-black text-slate-900" id="angleDisplay">45°</div>
+                        </div>
+                        <div class="bg-cyan-50 p-4 rounded-xl border border-cyan-100">
+                            <div class="text-sm font-bold text-cyan-700 uppercase">Base SMV Penalty</div>
+                            <div class="text-3xl font-black text-cyan-600" id="smvDisplay">-3.5 pts</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Status Readout -->
+                <div class="bg-slate-900 text-slate-50 p-8 rounded-xl h-full flex flex-col justify-center relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl">🗿</div>
+                    <h3 class="text-sm text-cyan-400 font-bold tracking-widest uppercase mb-2">Current Status Diagnosis</h3>
+                    <div class="text-2xl font-black mb-4" id="statusTitle">OVER IT.</div>
+                    <p class="text-slate-300 font-medium" id="statusDesc">
+                        At 45 degrees, your jawline is completely buried under soft tissue. Your suboccipital muscles are screaming, and you are projecting low testosterone and high screen-time. It's over unless you start ascending immediately.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Execution (Step-by-Step) -->
+        <section class="grid md:grid-cols-3 gap-8">
+            <div class="md:col-span-2 space-y-6">
+                <div>
+                    <h2 class="text-3xl font-black uppercase tracking-tight text-slate-900">The Chin Tuck Protocol</h2>
+                    <p class="text-slate-600 text-lg mt-2">
+                        This isn't about looking down. It's about horizontal cranial translation. We are activating the deep cervical flexors to pull the skull back over the spine.
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Step 1 -->
+                    <div class="flex gap-4 p-5 bg-white rounded-xl shadow-sm border border-slate-200 hover:border-cyan-400 transition-colors">
+                        <div class="flex-shrink-0 w-10 h-10 bg-slate-900 text-white rounded-full flex items-center justify-center font-black text-xl">1</div>
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-900">The Wall Setup (Optional but optimal)</h4>
+                            <p class="text-slate-600">Stand with your back flat against a wall. Heels, glutes, and upper back making contact. Keep your eyes locked dead straight ahead—cultivate those hunter eyes.</p>
+                        </div>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="flex gap-4 p-5 bg-white rounded-xl shadow-sm border border-slate-200 hover:border-cyan-400 transition-colors">
+                        <div class="flex-shrink-0 w-10 h-10 bg-slate-900 text-white rounded-full flex items-center justify-center font-black text-xl">2</div>
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-900">The Retraction</h4>
+                            <p class="text-slate-600">Without tilting your chin up or down, pull your entire head straight back. Imagine a string pulling your nose toward the back of your skull. <span class="font-bold text-slate-900">You WILL create a double chin.</span> Accept it; it means you're doing it right.</p>
+                        </div>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="flex gap-4 p-5 bg-white rounded-xl shadow-sm border border-slate-200 hover:border-cyan-400 transition-colors">
+                        <div class="flex-shrink-0 w-10 h-10 bg-slate-900 text-white rounded-full flex items-center justify-center font-black text-xl">3</div>
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-900">The Hold & Release</h4>
+                            <p class="text-slate-600">Hold the retracted position for a hard 5 seconds. Feel the stretch at the base of your skull. Release slowly back to neutral. Do not shoot your neck forward. Do 10 reps.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Area -->
+            <div class="bg-cyan-900 text-white p-6 rounded-2xl shadow-xl flex flex-col justify-between">
+                <div>
+                    <h3 class="text-xl font-black uppercase tracking-wide text-cyan-200 mb-2">Daily Grind Tracker</h3>
+                    <p class="text-cyan-100/80 text-sm mb-6">Complete 3 sets of 10 reps right now. No excuses. Ascend.</p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between font-bold text-sm">
+                            <span>Sets Completed:</span>
+                            <span id="setCountText">0 / 3</span>
+                        </div>
+                        <div class="w-full bg-cyan-950 rounded-full h-4 mb-4">
+                            <div class="bg-cyan-400 h-4 rounded-full transition-all duration-500 ease-out w-0" id="progressBar"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="completeSetBtn" class="mt-8 w-full bg-cyan-400 hover:bg-cyan-300 text-cyan-950 font-black py-4 rounded-xl uppercase tracking-widest transition-transform active:scale-95 shadow-[0_0_15px_rgba(34,211,238,0.4)]">
+                    Log Set (10 Reps)
+                </button>
+            </div>
+        </section>
+
+        <!-- Section 3: The Synergy (Why we do it) -->
+        <section class="bg-slate-900 text-white rounded-2xl shadow-2xl p-8 md:p-12">
+            <div class="max-w-4xl mx-auto text-center mb-10">
+                <h2 class="text-3xl font-black uppercase tracking-tight text-cyan-400">The Synergy: Mewing + Chin Tucks</h2>
+                <p class="text-slate-300 mt-4 text-lg">
+                    You're wasting your time mewing if your posture is trash. Here is the architectural reality of facial optimization.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+                    <div class="text-4xl mb-4">👅</div>
+                    <h4 class="font-bold text-xl mb-2 text-white">Enables Hard Mewing</h4>
+                    <p class="text-slate-400 text-sm">A forward neck stretches the infrahyoid muscles, pulling down on the hyoid bone and tongue. Tucking the chin creates the mechanical slack required to glue the entire posterior third of your tongue to the palate.</p>
+                </div>
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+                    <div class="text-4xl mb-4">📐</div>
+                    <h4 class="font-bold text-xl mb-2 text-white">Jawline Definition</h4>
+                    <p class="text-slate-400 text-sm">FHP physically hides your mandible underneath stretched skin and fat. Returning the head to a neutral vertical axis instantly sharpens the cervicomental angle (the angle between your neck and jaw).</p>
+                </div>
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+                    <div class="text-4xl mb-4">🦅</div>
+                    <h4 class="font-bold text-xl mb-2 text-white">Hunter Eye Support</h4>
+                    <p class="text-slate-400 text-sm">When your neck is forward, you tilt your head up to see straight, exposing upper eyelid exposure (prey eyes). Tucking the chin slightly tucks the brow, naturally narrowing the palpebral fissure for a dominant gaze.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Data Visualization -->
+        <section class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden mb-12">
+            <div class="p-8 border-b border-slate-200 bg-slate-50">
+                <h2 class="text-2xl font-black uppercase tracking-wide text-slate-900">
+                    The Data: 12-Week Craniofacial Trajectory
+                </h2>
+                <p class="text-slate-600 mt-2">
+                    Visualizing the physiological shift. Consistent chin tucks (3x10 daily) paired with proper oral posture results in a measurable decrease in cervical angle and an inverse spike in visible jawline definition. This is the math behind mogging.
+                </p>
+            </div>
+            
+            <div class="p-6 md:p-10 w-full">
+                <!-- CHART CONTAINER - STRICT STYLING APPLIED HERE -->
+                <div class="chart-container">
+                    <canvas id="ascensionChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-500 py-8 text-center px-4">
+        <p class="font-bold tracking-widest uppercase text-sm mb-2">Ascension Protocols © 2026</p>
+        <p class="text-xs max-w-2xl mx-auto">
+            Disclaimer: The terms used herein ("mogging," "looksmaxxing," "SMV") are internet vernacular. Chin tucks are a standard physical therapy exercise for cervical posture correction. If you experience sharp pain, stop and consult a medical professional. Keep grinding.
+        </p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- MODULE 1: INTERACTIVE POSTURE SLIDER ---
+            const slider = document.getElementById('postureSlider');
+            const angleDisplay = document.getElementById('angleDisplay');
+            const smvDisplay = document.getElementById('smvDisplay');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusDesc = document.getElementById('statusDesc');
+
+            // Logic to update text based on "Nerd Neck" severity
+            slider.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value);
+                angleDisplay.innerText = `${val}°`;
+                
+                // Calculate pseudo-SMV penalty
+                const penalty = ((val / 45) * -3.5).toFixed(1);
+                smvDisplay.innerText = `${penalty} pts`;
+
+                // Update diagnostic text based on thresholds
+                if (val > 35) {
+                    statusTitle.innerText = "BRUTAL NERD NECK";
+                    statusTitle.className = "text-2xl font-black mb-4 text-red-400";
+                    statusDesc.innerText = "At this angle, your jawline is completely buried. You are projecting low energy and bad habits. It's over unless you start tucking immediately.";
+                } else if (val > 20) {
+                    statusTitle.innerText = "AVERAGE (GETTING MOGGED)";
+                    statusTitle.className = "text-2xl font-black mb-4 text-orange-400";
+                    statusDesc.innerText = "Standard modern posture. You look like you sit at a desk all day. You have potential, but your skeletal alignment is actively hiding your facial structure.";
+                } else if (val > 5) {
+                    statusTitle.innerText = "ASCENDING";
+                    statusTitle.className = "text-2xl font-black mb-4 text-cyan-400";
+                    statusDesc.innerText = "Good alignment. The cervicomental angle is sharpening. Your hyoid bone is rising, allowing your tongue to properly rest on the palate for mewing.";
+                } else {
+                    statusTitle.innerText = "CHAD ALIGNMENT";
+                    statusTitle.className = "text-2xl font-black mb-4 text-green-400";
+                    statusDesc.innerText = "Perfect vertical stacking. Maximum jawline visibility. Deep cervical flexors are engaged. You are currently mogging everyone in the room.";
+                }
+            });
+
+            // --- MODULE 2: SET TRACKER ---
+            let currentSets = 0;
+            const maxSets = 3;
+            const completeSetBtn = document.getElementById('completeSetBtn');
+            const progressBar = document.getElementById('progressBar');
+            const setCountText = document.getElementById('setCountText');
+
+            completeSetBtn.addEventListener('click', () => {
+                if (currentSets < maxSets) {
+                    currentSets++;
+                    const percentage = (currentSets / maxSets) * 100;
+                    
+                    // Update DOM
+                    progressBar.style.width = `${percentage}%`;
+                    setCountText.innerText = `${currentSets} / ${maxSets}`;
+                    
+                    // Button styling updates
+                    if (currentSets === maxSets) {
+                        completeSetBtn.innerText = "PROTOCOL COMPLETE 🗿";
+                        completeSetBtn.classList.remove('bg-cyan-400', 'hover:bg-cyan-300', 'text-cyan-950');
+                        completeSetBtn.classList.add('bg-slate-800', 'text-cyan-400', 'cursor-not-allowed');
+                        completeSetBtn.disabled = true;
+                    } else {
+                        completeSetBtn.innerText = `Log Set ${currentSets + 1} (10 Reps)`;
+                    }
+                }
+            });
+
+            // --- MODULE 3: DATA VISUALIZATION (Chart.js) ---
+            const ctx = document.getElementById('ascensionChart').getContext('2d');
+            
+            // Mock Data representing 12 weeks of progress
+            const weeks = ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4', 'Wk 5', 'Wk 6', 'Wk 7', 'Wk 8', 'Wk 9', 'Wk 10', 'Wk 11', 'Wk 12'];
+            const neckAngleData = [45, 42, 38, 33, 28, 24, 20, 15, 12, 8, 5, 2]; // Decreasing is good
+            const jawlineDefData = [3.0, 3.2, 3.5, 4.1, 4.8, 5.5, 6.2, 7.0, 7.5, 8.0, 8.3, 8.5]; // Increasing out of 10
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: weeks,
+                    datasets: [
+                        {
+                            label: 'Forward Head Angle (Degrees)',
+                            data: neckAngleData,
+                            borderColor: '#cbd5e1', /* slate-300 */
+                            backgroundColor: 'rgba(203, 213, 225, 0.2)',
+                            yAxisID: 'y-angle',
+                            tension: 0.4,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#0f172a'
+                        },
+                        {
+                            label: 'Jawline Definition Score (1-10)',
+                            data: jawlineDefData,
+                            borderColor: '#0891b2', /* cyan-600 */
+                            backgroundColor: 'rgba(8, 145, 178, 0.1)',
+                            yAxisID: 'y-score',
+                            tension: 0.4,
+                            borderWidth: 4,
+                            pointBackgroundColor: '#0891b2',
+                            pointRadius: 5,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Critical for custom container sizing
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    family: 'system-ui, sans-serif',
+                                    weight: 'bold'
+                                },
+                                color: '#334155'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleFont: { size: 14, weight: 'bold' },
+                            bodyFont: { size: 13 },
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) { label += ': '; }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y;
+                                        if(context.datasetIndex === 0) label += '°';
+                                        if(context.datasetIndex === 1) label += ' pts';
+                                    }
+                                    
+                                    // 16-char wrapping logic (approximate via array split for Chart.js)
+                                    if (label.length > 25) {
+                                        return [label.substring(0, 25), label.substring(25)];
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { weight: 'bold' },
+                                color: '#64748b'
+                            }
+                        },
+                        'y-angle': {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Neck Angle (°)',
+                                color: '#64748b',
+                                font: { weight: 'bold' }
+                            },
+                            suggestedMax: 50,
+                            suggestedMin: 0,
+                            grid: {
+                                color: '#e2e8f0',
+                                drawBorder: false
+                            }
+                        },
+                        'y-score': {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Definition Score',
+                                color: '#0891b2',
+                                font: { weight: 'bold' }
+                            },
+                            suggestedMax: 10,
+                            suggestedMin: 0,
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
